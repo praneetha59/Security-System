@@ -1,0 +1,16 @@
+# Encrypted seed (sensitive)
+encrypted_seed.txt
+
+# Python cache
+_pycache_/
+*.pyc
+
+# Environment files
+.env
+
+# IDE files
+.vscode/
+.idea/
+
+# Docker volumes
+/data/

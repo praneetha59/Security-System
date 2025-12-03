@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: Security-System
+    ports:
+      - "8080:8080"
+    environment:
+      - TZ=UTC
+    volumes:
+      # Named volumes for persistent data
+      - seed-data:/data
+      - cron-output:/cron
+
+      # Mount key files (local dev only)
+      - ./student_private.pem:/PKI-based-2FA/student_private.pem:ro
+      - ./student_public.pem:/PKI-based-2FA/student_public.pem:ro
+      - ./instructor_public.pem:/PKI-based-2FA/instructor_public.pem:ro
+
+    restart: unless-stopped
+
+volumes:
+  seed-data:
+  cron-output:
