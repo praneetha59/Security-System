@@ -41,10 +41,14 @@ COPY . /app
 # Example line inside app-cron:
 # * * * * * curl -s http://localhost:8080/generate-2fa > /dev/null 2>&1
 # Copy cron configuration
+
+# Copy cron configuration
 COPY cron/2fa-cron /etc/cron.d/2fa-cron
 
-RUN [ -s /etc/cron.d/2fa-cron ] && tail -c1 /etc/cron.d/2fa-cron | od -An -t uC | grep -qv 10 && printf '\n' >> /etc/cron.d/2fa-cron || true && \
-    chmod 0644 /etc/cron.d/2fa-cron && crontab /etc/cron.d/2fa-cron
+# Set permissions and register cron job
+RUN chmod 0644 /etc/cron.d/2fa-cron \
+    && crontab /etc/cron.d/2fa-cron
+
 
 # Create volume mount points /data and /cron
 RUN mkdir -p /data /cron && \
@@ -56,4 +60,4 @@ VOLUME ["/data", "/cron"]
 EXPOSE 8080
 
 # Start cron service and API server
-CMD ["bash", "-c", "cron && uvicorn main:app --host 0.0.0.0 --port 8080"]
+CMD ["bash", "-c", "cron -f & uvicorn main:app --host 0.0.0.0 --port 8080"]
