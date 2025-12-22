@@ -43,9 +43,8 @@ COPY . /app
 # Copy cron configuration
 COPY cron/2fa-cron /etc/cron.d/2fa-cron
 
-# Setup cron job: permissions + install
-RUN chmod 0644 /etc/cron.d/2fa-cron && \
-    crontab /etc/cron.d/2fa-cron
+RUN [ -s /etc/cron.d/2fa-cron ] && tail -c1 /etc/cron.d/2fa-cron | od -An -t uC | grep -qv 10 && printf '\n' >> /etc/cron.d/2fa-cron || true && \
+    chmod 0644 /etc/cron.d/2fa-cron && crontab /etc/cron.d/2fa-cron
 
 # Create volume mount points /data and /cron
 RUN mkdir -p /data /cron && \
